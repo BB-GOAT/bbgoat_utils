@@ -246,14 +246,16 @@ if not hidden_fns then
         elseif type(a) == "number" then
             -- 第 0 层是 getinfo 自身；仅为调用者层级补偿包装帧
             if a >= 1 then a = a + 1 end
-            return _debug_getinfo(a, b)
+            local info = _debug_getinfo(a, b)
+            return info
         elseif type(a) == "thread" then
             if type(b) == "function" then
                 return _debug_getinfo(a, ResolveFn(b), c)
             elseif type(b) == "number" and a == _coroutine_running() then
                 -- 当前协程正在执行本包装函数，也需要补偿；其它线程不需要
                 if b >= 1 then b = b + 1 end
-                return _debug_getinfo(a, b, c)
+                local info = _debug_getinfo(a, b, c)
+                return info
             end
         end
         return _debug_getinfo(a, b, c)
