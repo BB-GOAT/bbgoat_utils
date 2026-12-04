@@ -11,6 +11,11 @@ end
 local client_mod_list = {}
 local mod_name_list = {}
 
+local host_mod_overrides
+if not IsInFrontEnd() and TheNet:GetIsServer() and not TheNet:IsDedicated() then
+    host_mod_overrides = KnownModIndex:LoadModOverides() -- 当前存档 modoverrides.lua 记录的设置
+end
+
 ---@param modname string 模组ID
 ---@param modinfo table 虚拟服务器模组信息
 function MOD_util:AddConversionMod(modname, modinfo)
@@ -18,9 +23,12 @@ function MOD_util:AddConversionMod(modname, modinfo)
         return MOD_util:Warning("AddClientModToServerModList: modname 或 modinfo 不满足要求", 3)
     end
 
-    local default_enabled = modinfo.default_enabled
-    if default_enabled == nil then
-        default_enabled = true
+    local enabled = modinfo.default_enabled
+    if host_mod_overrides ~= nil then
+        local override = host_mod_overrides[modname]
+        enabled = not not (override and override.enabled) -- 优先使用 modoverrides.lua 的启用状态
+    elseif enabled == nil then
+        enabled = true
     end
 
     modinfo.folder_name = modinfo.folder_name or (modname .. "-server")
@@ -32,7 +40,7 @@ function MOD_util:AddConversionMod(modname, modinfo)
         temp_enabled = false,
         disabled_bad = false,
         disabled_incompatible_with_mode = false,
-        enabled = default_enabled
+        enabled = enabled
     }
 
     client_mod_list[modname] = moddata
