@@ -4,6 +4,8 @@ GLOBAL.setmetatable(env, {
 	end
 })
 
+Assets = {}
+
 -- 创建虚拟模组信息
 local server_folder_name = string.find(modname, "workshop%-") and "bbgoat-utils-server" or "bbgoat-utils-server-github"
 local modinfo_bbgoat_util = {
@@ -51,7 +53,8 @@ if GLOBAL.rawget(GLOBAL, "BBGOAT_utils") then -- 开启了其它版本的运行�
     return
 end
 
-modimport("bbgoat_utils/utils") -- 加载工具
+modimport("utils/main") -- 加载工具
+modimport("bbgoatnickname") -- 加载彩色昵称
 
 GLOBAL.BBGOAT_utils = {
     env = env,

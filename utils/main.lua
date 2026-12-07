@@ -11,7 +11,7 @@ local function Import(file_name, file_env)
 end
 
 local function require_util(file_name, file_env)
-	file_name = MODROOT .. "bbgoat_utils/" .. file_name
+	file_name = MODROOT .. "utils/" .. file_name
 	return Import(file_name, file_env)
 end
 

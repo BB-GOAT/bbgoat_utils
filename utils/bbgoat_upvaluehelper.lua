@@ -1,5 +1,5 @@
 -- 本文件更新时间：2026年11月11日
--- 此文件需要在模组环境运行，并且设置了自动查全局环境，并在modinfo设置luajit_compatible，以便获取jit实际状态
+-- 此文件需要在模组环境运行，并且设置了自动查全局环境，并在modinfo设置luajit_compatible，以便获取jit实际状态(适用于3.6.0以下的Luajit版本)
 local jit = jit
 setfenv(1, _G)
 
