@@ -124,7 +124,7 @@ end
 ---@return table binding 提供 SetPosition、ClampPosition、Stop 和 Unregister，同一控件注册一次
 function MOD_util:RegisterRightMouseDrag(widget, options) -- 使用可移动区域的百分比统一定位和保存
     local binding = {}
-    local padding = options.padding or 8
+    local padding = options.padding or 0
     local screen = widget:GetParentScreen()
     local position_x, position_y = options.position.x, options.position.y
     local movehandler, mousehandler
