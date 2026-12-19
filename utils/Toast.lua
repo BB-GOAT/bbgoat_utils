@@ -12,11 +12,15 @@ local Text = require "widgets/text"
 
 local TOAST_FONT = "bbgoat_toast_font"
 local TOAST_FONT_FILE = MODROOT .. "fonts/" .. TOAST_FONT .. ".zip"
-table.insert(_G.FONTS, {
-    filename = TOAST_FONT_FILE,
-    alias = TOAST_FONT,
-    fallback = _G.DEFAULT_FALLBACK_TABLE,
-})
+local TOAST_FONT_PREFAB = TOAST_FONT .. "_assets_global"
+TheSim:RegisterPrefab(TOAST_FONT_PREFAB, { Asset("FONT", TOAST_FONT_FILE) }, {})
+TheSim:LoadPrefabs({ TOAST_FONT_PREFAB })
+TheSim:LoadFont(TOAST_FONT_FILE, TOAST_FONT)
+
+-- 原版回退字体在冷启动时晚于模组初始化加载
+table.insert(_G.BBGoatRegisterModAssetsFns, function()
+    TheSim:SetupFontFallbacks(TOAST_FONT, _G.DEFAULT_FALLBACK_TABLE)
+end)
 
 local TOAST_ATLAS = "images/bbgoat_toast.xml"
 Assets = Assets or {}
