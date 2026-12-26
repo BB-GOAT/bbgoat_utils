@@ -115,7 +115,7 @@ end
 
 function ToastLayer:ShowToast(text, second, toast_type, colour, font)
     local background = colour or BACKGROUNDS[toast_type]
-    local message = self:AddChild(Widget("BBGOAT_Toast"))
+    local message = self:AddChild(Widget("BBGOAT_Toast")) -- parent 指向 ToastLayer
     message:SetClickable(false)
 
     -- 默认使用提示专用无描边字体，仍可通过第五参数指定其它字体
@@ -126,6 +126,7 @@ function ToastLayer:ShowToast(text, second, toast_type, colour, font)
     local text_scale = _G.LOC and _G.LOC.GetTextScale() or 1
     local font_size = math.ceil(FONT_SIZE * text_scale) / text_scale
     local label = message:AddChild(Text(font, font_size, text, { 1, 1, 1, 1 }))
+    message.label = label -- 供调用方修改文字
     label:SetHAlign(ANCHOR_LEFT)
     -- 专用字库补偿半像素采样偏移，避免停稳后笔画被插值模糊
     if font == TOAST_FONT then
@@ -148,15 +149,34 @@ function ToastLayer:ShowToast(text, second, toast_type, colour, font)
     self:MoveToFront()
     self:StartUpdating()
 
-    -- 从创建时开始计时，暂停时仍继续计时
-    message.inst:DoTaskInTime(math.max(second, 0), function()
-        message.phase = "out"
-        message.phase_elapsed = 0
-        message.offset_y = 0
-        message:SetPosition(message.slot_x, message.slot_y)
-        message:SetFadeAlpha(1)
-        self:StartUpdating()
+    -- 让Toast退场
+    function message:dismiss()
+        if self.phase == "out" or self.phase == "removed" then
+            return
+        end
+
+        if self.dismiss_task then
+            self.dismiss_task:Cancel()
+            self.dismiss_task = nil
+        end
+
+        self.phase = "out"
+        self.phase_elapsed = 0
+        self.offset_y = 0
+        self:SetPosition(self.slot_x, self.slot_y)
+        self:SetFadeAlpha(1)
+        self.parent:StartUpdating()
+    end
+
+    message.dismiss_task = message.inst:DoTaskInTime(math.max(second, 0), function()
+        message.dismiss_task = nil
+        message:dismiss()
     end)
+    message.inst:ListenForEvent("onremove", function()
+        message.phase = "removed"
+    end)
+
+    return message
 end
 
 function ToastLayer:OnUpdate(dt)
@@ -247,7 +267,7 @@ local Toast = function(text, second, colour, position, font)
 
     -- 保留换行与空白，统一回车换行格式
     text = text:gsub("\r\n", "\n"):gsub("\r", "\n")
-    layer:ShowToast(text, type(second) == "number" and second or 10, toast_type, colour, font)
+    return layer:ShowToast(text, type(second) == "number" and second or 10, toast_type, colour, font)
 end
 
 return Toast
